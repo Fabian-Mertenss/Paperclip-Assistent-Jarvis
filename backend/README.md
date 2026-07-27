@@ -60,8 +60,13 @@ sudo systemctl status claude-backend
 
 Edit the `WorkingDirectory`, `ExecStart`, and `User` paths in `deploy/claude-backend.service` to match the deployment host first.
 
+**Security note:** `/chat` and friends have no auth. Bind to the host's
+Tailscale IP (e.g. `--host 100.75.22.105`), never `0.0.0.0` — on a VPS with
+a public IP, `0.0.0.0` exposes an unauthenticated proxy in front of the
+Anthropic API key to the whole internet, not just the tailnet.
+
 **Quick alternative (any OS), e.g. via `pm2` or `nohup`:**
 
 ```bash
-nohup .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 > backend.log 2>&1 &
+nohup .venv/bin/uvicorn app.main:app --host 100.75.22.105 --port 8000 > backend.log 2>&1 &
 ```
