@@ -10,7 +10,7 @@ android/captures/
 # Backend (Node/Python/Go — covers whichever stack lands)
 backend/node_modules/
 backend/dist/
-backend/__pycache__/
+**/__pycache__/
 backend/*.egg-info/
 backend/venv/
 backend/.venv/
