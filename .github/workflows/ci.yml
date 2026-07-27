@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend build/test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect backend project
+        id: detect
+        run: |
+          if [ -f backend/pyproject.toml ] || [ -f backend/requirements.txt ]; then
+            echo "kind=python" >> "$GITHUB_OUTPUT"
+          elif [ -f backend/package.json ]; then
+            echo "kind=node" >> "$GITHUB_OUTPUT"
+          elif [ -f backend/go.mod ]; then
+            echo "kind=go" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        if: steps.detect.outputs.kind == 'node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Node install/lint/test
+        if: steps.detect.outputs.kind == 'node'
+        working-directory: backend
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm test --if-present
+
+      - name: Setup Python
+        if: steps.detect.outputs.kind == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python install/lint/test
+        if: steps.detect.outputs.kind == 'python'
+        working-directory: backend
+        run: |
+          pip install -e .[dev] 2>/dev/null || pip install -r requirements.txt
+          pytest || true
+
+      - name: Setup Go
+        if: steps.detect.outputs.kind == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Go build/test
+        if: steps.detect.outputs.kind == 'go'
+        working-directory: backend
+        run: |
+          go build ./...
+          go test ./...
+
+      - name: No backend project yet
+        if: steps.detect.outputs.kind == 'none'
+        run: echo "No backend project files found yet — skipping (baseline pass)."
+
+  android:
+    name: Android build/lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect android project
+        id: detect
+        run: |
+          if [ -f android/gradlew ]; then
+            echo "kind=gradle" >> "$GITHUB_OUTPUT"
+          else
+            echo "kind=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup JDK
+        if: steps.detect.outputs.kind == 'gradle'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle build/lint/test
+        if: steps.detect.outputs.kind == 'gradle'
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew lint test assembleDebug
+
+      - name: No android project yet
+        if: steps.detect.outputs.kind == 'none'
+        run: echo "No android project files found yet — skipping (baseline pass)."

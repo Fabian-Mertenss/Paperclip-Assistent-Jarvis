@@ -1,0 +1,22 @@
+# Android
+android/.gradle/
+android/local.properties
+android/*.iml
+android/.idea/
+android/build/
+android/*/build/
+android/captures/
+
+# Backend (Node/Python/Go — covers whichever stack lands)
+backend/node_modules/
+backend/dist/
+backend/__pycache__/
+backend/*.egg-info/
+backend/venv/
+backend/.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
