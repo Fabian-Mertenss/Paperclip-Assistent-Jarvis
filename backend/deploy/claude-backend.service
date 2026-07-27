@@ -1,0 +1,15 @@
+[Unit]
+Description=Claude API Proxy backend
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/lusortipse/backend
+EnvironmentFile=/opt/lusortipse/backend/.env
+ExecStart=/opt/lusortipse/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=3
+User=lusortipse
+
+[Install]
+WantedBy=multi-user.target

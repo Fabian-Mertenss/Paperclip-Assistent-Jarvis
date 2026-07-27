@@ -49,6 +49,8 @@ android {
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // Tailscale MagicDNS hostname of the backend VPS (see docs/tailscale-setup.md).
+            buildConfigField("String", "CHAT_BASE_URL", "\"http://vps-53d4c12f-1.tail7d3a29.ts.net:8000/\"")
         }
     }
 
